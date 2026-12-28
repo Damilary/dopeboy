@@ -1,0 +1,6 @@
+*.avif -text
+*.gif -text
+*.jpeg -text
+*.jpg -text
+*.png -text
+*.webp -text

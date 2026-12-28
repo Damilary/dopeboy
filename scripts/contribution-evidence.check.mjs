@@ -1,0 +1,17 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { calculateContribution } from '../src/lib/commerce/contribution-evidence.ts';
+const names = ['netRevenue','landedCost','packagingCost','sellerDeliveryCost','providerFees','returnExposure','acquisitionCost'];
+const fixture = () => Object.fromEntries(names.map((n,i) => [n,{minor:i===0?1000:100,currency:'NGN',kind:'observed'}]));
+for (const name of names) test(`missing ${name} is unknown`,()=>{const x=fixture();delete x[name];assert.equal(calculateContribution(x).status,'unknown');});
+test('exact contribution and margin',()=>{const r=calculateContribution(fixture());assert.equal(r.contributionMinor,400);assert.deepEqual(r.margin,{numerator:400,denominator:1000});assert.equal(r.basis,'caller_reported_observations');});
+test('explicit zeroes and zero revenue',()=>{const x=fixture();for(const v of Object.values(x))v.minor=0;const r=calculateContribution(x);assert.equal(r.contributionMinor,0);assert.equal(r.margin,null);});
+test('negative contribution remains exact',()=>{const x=fixture();x.netRevenue.minor=1;const r=calculateContribution(x);assert.equal(r.contributionMinor,-599);assert.deepEqual(r.margin,{numerator:-599,denominator:1});});
+test('estimate basis includes any estimated component',()=>{const x=fixture();x.providerFees.kind='estimate';assert.equal(calculateContribution(x).basis,'includes_estimates');});
+for (const amount of [-1,0.5,Number.MAX_SAFE_INTEGER+1,NaN,Infinity,'10']) test(`invalid amount ${String(amount)}`,()=>{const x=fixture();x.landedCost.minor=amount;assert.equal(calculateContribution(x).status,'unknown');});
+test('mixed currencies unknown',()=>{const x=fixture();x.providerFees.currency='USD';assert.equal(calculateContribution(x).status,'unknown');});
+for (const currency of ['ngn','N1N','NG','NGNN']) test(`invalid currency ${currency}`,()=>{const x=fixture();x.netRevenue.currency=currency;assert.equal(calculateContribution(x).status,'unknown');});
+test('cost sum overflow unknown',()=>{const x=fixture();x.landedCost.minor=Number.MAX_SAFE_INTEGER;assert.equal(calculateContribution(x).status,'unknown');});
+for (const x of [null,[],3,'secret']) test('invalid outer input unknown',()=>assert.equal(calculateContribution(x).status,'unknown'));
+test('unknown fields and kind rejected',()=>{let x=fixture();x.private='secret';assert.equal(calculateContribution(x).status,'unknown');x=fixture();x.netRevenue.extra='secret';assert.equal(calculateContribution(x).status,'unknown');x=fixture();x.netRevenue.kind='unknown';assert.equal(calculateContribution(x).status,'unknown');});
+test('nonmutation, frozen output and no input echo or authority claim',()=>{const x=fixture();const before=JSON.stringify(x);const r=calculateContribution(x);assert.equal(JSON.stringify(x),before);assert.ok(Object.isFrozen(r)&&Object.isFrozen(r.margin)&&Object.isFrozen(r.reasons));assert.equal(r.evidenceVerified,false);assert.equal(r.commerciallyValidated,false);assert.equal(r.actionAuthorization,'NONE');const invalid=calculateContribution({...x,secret:'private-marker'});assert.equal(JSON.stringify(invalid).includes('private-marker'),false);assert.ok(Object.isFrozen(invalid.reasons));});

@@ -1,0 +1,89 @@
+import Link from "next/link";
+import { getProducts } from "@/lib/catalog";
+import { HERO_CAMPAIGNS } from "@/data/homepage-hero";
+import HomepageHero from "@/components/homepage/HomepageHero";
+import DropStatement from "@/components/homepage/DropStatement";
+import ScrollProvingGround from "@/components/homepage/ScrollProvingGround";
+import NewVibesBanner from "@/components/homepage/NewVibesBanner";
+import CampaignSlider from "@/components/homepage/CampaignSlider";
+import NewsletterForm from "@/components/homepage/NewsletterForm";
+import LabNavigation from "@/components/lab/LabNavigation";
+import MiniCartEvolution from "@/components/cart/MiniCartEvolution";
+
+export const metadata = {
+  title: "Section 03 In-Context Scroll Proving Ground | Dopeboy Lab",
+  description: "Full in-context scroll testing for Section 03 Sticky Category Rail within the complete 7-section homepage sequence.",
+};
+
+export default async function ScrollLabPage() {
+  const products = await getProducts();
+
+  return (
+    <main className="min-h-screen bg-white flex flex-col">
+      {/* Unified Lab Navigation Bar */}
+      <LabNavigation activeTab="scroll" />
+
+      {/* Full 7-Section Sequence for Authentic Scroll & Sticky Physics Testing */}
+      <div className="flex flex-col bg-white">
+        {/* Section 01: Hero Campaign */}
+        <HomepageHero campaigns={HERO_CAMPAIGNS} />
+
+        {/* Section 02: Drop Statement */}
+        <DropStatement />
+
+        {/* Section 03: Merchandising Grid (Refined Sticky Category Rail Proving Ground) */}
+        <div id="section-03-proving-ground" className="relative">
+          <ScrollProvingGround initialProducts={products} />
+        </div>
+
+        {/* Section 04: New Vibes Editorial Banner */}
+        <NewVibesBanner />
+
+        {/* Section 05: Campaign Slider */}
+        <CampaignSlider />
+
+        {/* Section 06: Brand Belief (Brand POV) */}
+        <section className="py-16 md:py-24 px-4 md:px-8 border-t border-neutral-100 bg-neutral-950 text-white">
+          <div className="max-w-4xl mx-auto text-center py-6">
+            <p className="text-xs font-bold tracking-[0.15em] uppercase text-neutral-500 mb-8">
+              Brand Belief
+            </p>
+            <h2 className="text-3xl md:text-5xl font-extrabold tracking-tighter uppercase leading-[1.1] mb-8 max-w-2xl mx-auto">
+              Not just what you wear. How you move. How you show up. How you&apos;re remembered.
+            </h2>
+            <p className="text-neutral-400 leading-relaxed mb-10 max-w-xl mx-auto text-sm md:text-base">
+              Dopeboy is a curated fashion commerce concept dedicated to the intersection of 
+              urban culture and elevated design. We source with intention, present with care, 
+              and deliver experiences that make you look twice.
+            </p>
+            <Link
+              href="/about"
+              className="inline-block border border-white text-white px-8 py-3.5 text-xs font-bold uppercase tracking-[0.15em] hover:bg-white hover:text-black transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4"
+            >
+              Read Our Story
+            </Link>
+          </div>
+        </section>
+
+        {/* Section 07: Newsletter */}
+        <section className="bg-neutral-900 text-white py-16 md:py-24 px-4 md:px-8">
+          <div className="max-w-xl mx-auto text-center">
+            <p className="text-xs font-bold tracking-[0.15em] uppercase text-neutral-400 mb-4">
+              First Access
+            </p>
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tighter uppercase mb-4">
+              Get First Access
+            </h2>
+            <p className="text-neutral-400 mb-8 leading-relaxed">
+              New drops, selected edits, and the pieces worth knowing about.
+            </p>
+            <NewsletterForm />
+          </div>
+        </section>
+      </div>
+
+      {/* Proving Ground Shopping Trinity (Notification Toaster, Floating Launcher Pill, Fixed Popover Mini-Cart) */}
+      <MiniCartEvolution />
+    </main>
+  );
+}
